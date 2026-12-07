@@ -29,9 +29,10 @@
         var description = escapeHTML(report.description);
         var location = escapeHTML(report.location || "Location not added");
         var time = escapeHTML(report.time || "Just now");
+        var photo = report.imageUrl ? '<img class="incident-photo" src="' + escapeHTML(report.imageUrl) + '" alt="Report photo" loading="lazy">' : "";
         var status = owned ? '<span class="status-pill status-local">Saved on this device</span>' : "";
         return '<button class="incident-card" type="button" data-open-report="' + escapeHTML(report.id) + '">' +
-            '<span class="incident-art art-' + escapeHTML(report.tone || "blue") + '"><span class="art-pin">' + icon("pin") + '</span><span class="art-label">' + category + '</span></span>' +
+            '<span class="incident-art art-' + escapeHTML(report.tone || "blue") + '">' + photo + '<span class="art-pin">' + icon("pin") + '</span><span class="art-label">' + category + '</span></span>' +
             '<span class="incident-content"><span class="incident-card-top"><span class="category-pill">' + category + '</span><span class="incident-time">' + icon("clock") + time + '</span></span>' +
             '<strong class="incident-title">' + title + '</strong><span class="incident-description">' + description + '</span>' +
             '<span class="incident-footer"><span class="incident-location">' + icon("pin") + location + '</span>' + status + '</span></span>' +

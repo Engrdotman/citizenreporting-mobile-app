@@ -5,7 +5,7 @@
     var toast = document.getElementById("toast");
     var ui = window.CitizensUI;
     var data = window.CitizensData;
-    var state = { page: "home", filter: "All reports", query: "", reportId: null, toastTimer: null, photoUrl: null };
+    var state = { page: "home", filter: "All reports", query: "", reportId: null, toastTimer: null, photoUrl: null, photoBlob: null, apiReports: [], categories: data.categories.slice() };
     var storageKey = "citizensReportingLocalReports";
 
     function localReports() {
@@ -45,7 +45,17 @@
             (buttonText ? '<button class="button button-primary" type="button" data-page="' + page + '">' + buttonText + '</button>' : "") + '</div>';
     }
 
-    function allReports() { return data.reports.concat(localReports()); }
+    function mapApiReport(report) {
+        var created = report.created_at ? new Date(report.created_at) : new Date();
+        var imageUrl = report.image || "";
+        if (imageUrl && imageUrl.charAt(0) === "/") imageUrl = window.CitizensConfig.apiBase.replace(/\/api\/?$/, "") + imageUrl;
+        return { id: String(report.id), title: report.title, category: report.category_name || report.category,
+            description: report.description, location: report.location_name || "Location not added",
+            coordinates: report.latitude && report.longitude ? report.latitude + ", " + report.longitude : "Not provided",
+            time: created.toLocaleString(), tone: "blue", imageUrl: imageUrl };
+    }
+
+    function allReports() { return state.apiReports.concat(data.reports, localReports()); }
 
     function reportList(reports, owned) {
         if (!reports.length) return emptyState("Nothing to show yet", "When an incident is reported, it will appear here.", "Report an incident", "report");
@@ -54,7 +64,7 @@
 
     function filteredReports() {
         var query = state.query.trim().toLowerCase();
-        return data.reports.filter(function (report) {
+        return allReports().filter(function (report) {
             var categoryMatches = state.filter === "All reports" || report.category === state.filter;
             var text = [report.title, report.description, report.location, report.category].join(" ").toLowerCase();
             return categoryMatches && (!query || text.indexOf(query) !== -1);
@@ -62,7 +72,7 @@
     }
 
     function renderHome() {
-        var filters = data.categories.map(function (category) {
+        var filters = state.categories.map(function (category) {
             var active = category === state.filter;
             return '<button class="filter-chip' + (active ? " is-selected" : "") + '" type="button" data-filter="' + ui.escapeHTML(category) + '"' +
                 (active ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + ui.escapeHTML(category) + '</button>';
@@ -73,11 +83,32 @@
             '<div class="hero-visual" aria-hidden="true"><span class="hero-orbit orbit-one"></span><span class="hero-orbit orbit-two"></span>' +
             '<span class="hero-map-pin">' + ui.icon("pin") + '</span><span class="hero-map-label label-one">YOUR AREA</span><span class="hero-map-label label-two">STAY AWARE</span></div></section>' +
             '<section class="feed-section"><div class="section-heading"><div><p class="eyebrow">AROUND YOU <span class="preview-label">SAMPLE FEED</span></p><h2>Latest reports</h2></div>' +
-            '<span class="feed-count">' + data.reports.length + ' reports</span></div>' +
+            '<span class="feed-count">' + allReports().length + ' reports</span></div>' +
             '<div class="feed-tools"><label class="search-field">' + ui.icon("search") + '<input id="report-search" type="search" placeholder="Search incidents or locations" value="' + ui.escapeHTML(state.query) + '" aria-label="Search reports"></label>' +
             '<div class="filter-row" role="group" aria-label="Filter reports by category">' + filters + '</div></div>' +
             '<div id="report-results" class="incident-list">' + reportList(filteredReports(), false) + '</div>' +
-            '<p class="preview-note">Sample reports are shown for interface preview. Live reports will appear after the backend is connected.</p></section>';
+            '<p class="preview-note">Sample reports are marked for preview. Live reports appear when the API is reachable.</p></section>';
+        loadPublicFeed();
+    }
+
+    function loadPublicFeed() {
+        if (!window.CitizensAPI) return;
+        var query = state.filter !== "All reports" ? "?category=" + encodeURIComponent(state.filter.toLowerCase()) : "";
+        if (state.query) query += (query ? "&" : "?") + "q=" + encodeURIComponent(state.query);
+        window.CitizensAPI.incidents(query).then(function (response) {
+            var rows = Array.isArray(response) ? response : (response.results || []);
+            state.apiReports = rows.map(mapApiReport);
+            window.CitizensAPI.categories().then(function (categoryResponse) {
+                var categoryRows = Array.isArray(categoryResponse) ? categoryResponse : (categoryResponse.results || []);
+                if (categoryRows.length) state.categories = ["All reports"].concat(categoryRows.map(function (item) { return item.name; }));
+            }).catch(function () {});
+            if (state.page === "home") {
+                var results = document.getElementById("report-results");
+                if (results) results.innerHTML = reportList(filteredReports(), false);
+                var count = document.querySelector(".feed-count");
+                if (count) count.textContent = allReports().length + " reports";
+            }
+        }).catch(function () {});
     }
 
     function localDateTime() {
@@ -96,19 +127,26 @@
             '<label class="field-label" for="incident-description">What happened? <span>*</span></label><textarea class="text-input text-area" id="incident-description" name="description" maxlength="1000" required placeholder="Describe the incident clearly. Avoid sharing personal details about others."></textarea><span class="field-hint">Keep it factual and helpful. Do not put yourself in danger to gather information.</span>' +
             '<div class="form-section-title section-spaced"><span class="step-number">02</span><div><h2>Where did it happen?</h2><p>Add a nearby address or capture your coordinates.</p></div></div>' +
             '<label class="field-label" for="incident-location">Location or address</label><input class="text-input" id="incident-location" name="location" maxlength="160" placeholder="Street, landmark or neighbourhood">' +
-            '<div class="location-row"><button class="button button-outline" type="button" data-action="get-location">' + ui.icon("pin") + ' Use my current location</button><span id="location-status" class="field-hint">Location is optional. You can retry if it is unavailable.</span></div>' +
+            '<div class="location-row"><button class="button button-outline" type="button" data-action="get-location">' + ui.icon("pin") + ' Use my current location</button><span id="location-status" class="field-hint">Your location is added only to this report after you tap the button. Permission is requested by Android.</span></div>' +
             '<div class="form-grid coordinate-fields"><div><label class="field-label" for="incident-latitude">Latitude</label><input class="text-input" id="incident-latitude" name="latitude" inputmode="decimal" placeholder="Optional" readonly></div><div><label class="field-label" for="incident-longitude">Longitude</label><input class="text-input" id="incident-longitude" name="longitude" inputmode="decimal" placeholder="Optional" readonly></div></div>' +
             '<div class="form-section-title section-spaced"><span class="step-number">03</span><div><h2>Add a photo</h2><p>Photos can help people understand what is happening.</p></div></div>' +
-            '<label class="upload-box" for="incident-photo"><span class="upload-icon">' + ui.icon("image") + '</span><strong>Choose or take a photo</strong><span>JPG or PNG, up to 8 MB</span><input id="incident-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" capture="environment"></label><div id="photo-preview" class="photo-preview" hidden></div>' +
-            '<div class="form-notice">' + ui.icon("shield") + '<p>Your report stays on this device in this preview. It will be published to the community once server submission is implemented.</p></div>' +
-            '<div class="form-actions"><button class="button button-outline" type="button" data-page="home">Cancel</button><button class="button button-primary" type="submit">Save preview ' + ui.icon("arrow") + '</button></div></form></div>';
+            '<label class="upload-box" for="incident-photo"><span class="upload-icon">' + ui.icon("image") + '</span><strong>Choose a photo from your gallery</strong><span>JPG, PNG or WebP, up to 8 MB</span><input id="incident-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="photo-actions"><button class="button button-outline" type="button" data-action="take-photo">' + ui.icon("image") + ' Take a photo</button></div><div id="photo-preview" class="photo-preview" hidden></div>' +
+            '<div class="form-notice">' + ui.icon("shield") + '<p>Your report is sent to the community only after the server confirms it has been saved.</p></div>' +
+            '<div class="form-actions"><button class="button button-outline" type="button" data-page="home">Cancel</button><button class="button button-primary" type="submit">Publish report ' + ui.icon("arrow") + '</button></div></form></div>';
     }
 
     function renderMyReports() {
         var reports = localReports();
         main.innerHTML = '<section class="standard-page">' + heading("YOUR ACTIVITY", "My reports", "Reports you have saved from this device.", null) +
-            '<div class="local-storage-note">' + ui.icon("shield") + '<span>Reports are stored on this device for now. Account sync will be added with the backend.</span></div>' +
+            '<div class="local-storage-note">' + ui.icon("shield") + '<span>' + (window.CitizensAPI && window.CitizensAPI.isAuthenticated() ? "Your reports are loaded from your account." : "Sign in to view reports linked to your account.") + '</span></div>' +
             '<div class="incident-list">' + (reports.length ? reportList(reports.slice().reverse(), true) : emptyState("Your reports will live here", "Start by sharing a local preview of an incident in your area.", "Report an incident", "report")) + '</div></section>';
+        if (window.CitizensAPI && window.CitizensAPI.isAuthenticated()) {
+            window.CitizensAPI.myIncidents().then(function (response) {
+                var rows = Array.isArray(response) ? response : (response.results || []);
+                var list = document.querySelector(".standard-page .incident-list");
+                if (list && state.page === "my-reports") list.innerHTML = rows.length ? rows.map(function (item) { return ui.reportCard(mapApiReport(item), false); }).join("") : emptyState("No reports yet", "Reports you submit will appear here.", "Report an incident", "report");
+            }).catch(function (error) { showToast(error.message); });
+        }
     }
 
     function renderNotifications() {
@@ -117,17 +155,30 @@
             { title: "Welcome to Citizens Reporting", text: "Use the report button to preview a report on this device.", time: "Today", unread: false }
         ];
         main.innerHTML = '<section class="standard-page">' + heading("UPDATES", "Notifications", "Important updates and safety reminders.", null) +
-            '<div class="notification-list">' + notices.map(function (notice) {
+            '<div id="notification-list" class="notification-list">' + notices.map(function (notice) {
                 return '<article class="notification-card' + (notice.unread ? " is-unread" : "") + '"><span class="notification-icon">' + ui.icon("shield") + '</span><div><div class="notification-title-row"><h2>' + notice.title + '</h2>' + (notice.unread ? '<span class="unread-dot"></span>' : "") + '</div><p>' + notice.text + '</p><time>' + notice.time + '</time></div></article>';
             }).join("") + '</div><p class="preview-note">Push alerts will be enabled after notification services are connected.</p></section>';
+        if (window.CitizensAPI && window.CitizensAPI.isAuthenticated()) {
+            window.CitizensAPI.notifications().then(function (response) {
+                var rows = Array.isArray(response) ? response : (response.results || []);
+                var list = document.getElementById("notification-list");
+                if (!list || state.page !== "notifications") return;
+                if (!rows.length) { list.innerHTML = '<div class="empty-state"><h2>No new notifications</h2><p>Updates about community reports will show here.</p></div>'; return; }
+                list.innerHTML = rows.map(function (notice) {
+                    return '<article class="notification-card' + (notice.is_read ? "" : " is-unread") + '"><span class="notification-icon">' + ui.icon("shield") + '</span><div><div class="notification-title-row"><h2>' + ui.escapeHTML(notice.incident_title || "Community update") + '</h2>' + (notice.is_read ? "" : '<button class="mark-read" type="button" data-mark-read="' + ui.escapeHTML(notice.id) + '">Mark read</button>') + '</div><p>' + ui.escapeHTML(notice.message) + '</p><time>' + ui.escapeHTML(new Date(notice.created_at).toLocaleString()) + '</time></div></article>';
+                }).join("");
+            }).catch(function (error) { showToast(error.message); });
+        }
     }
 
     function renderProfile() {
+        var signedIn = window.CitizensAPI && window.CitizensAPI.isAuthenticated();
         main.innerHTML = '<section class="standard-page">' + heading("YOUR ACCOUNT", "Profile", "Manage your account and reporting history.", null) +
-            '<div class="profile-card"><span class="profile-avatar">CR</span><div><h2>Welcome, neighbour</h2><p>Sign in to keep your reports linked to you.</p></div></div>' +
+            '<div class="profile-card"><span class="profile-avatar">CR</span><div><h2>' + (signedIn ? "You're signed in" : "Welcome, neighbour") + '</h2><p>' + (signedIn ? "Your reports are linked to your account." : "Sign in to keep your reports linked to you.") + '</p></div></div>' +
+            (signedIn ? '<div class="account-actions"><button class="account-action" type="button" data-action="logout"><span class="action-icon">' + ui.icon("shield") + '</span><span><strong>Sign out</strong><small>Remove this account from the device</small></span>' + ui.icon("chevron") + '</button></div>' :
             '<div class="account-actions"><button class="account-action" type="button" data-page="login"><span class="action-icon">' + ui.icon("shield") + '</span><span><strong>Sign in</strong><small>View your account and reporting history</small></span>' + ui.icon("chevron") + '</button>' +
-            '<button class="account-action" type="button" data-page="register"><span class="action-icon">' + ui.icon("check") + '</span><span><strong>Create an account</strong><small>Get started with Citizens Reporting</small></span>' + ui.icon("chevron") + '</button></div>' +
-            '<div class="form-notice">' + ui.icon("shield") + '<p>Account access will be connected when the secure Django authentication service is implemented.</p></div></section>';
+            '<button class="account-action" type="button" data-page="register"><span class="action-icon">' + ui.icon("check") + '</span><span><strong>Create an account</strong><small>Get started with Citizens Reporting</small></span>' + ui.icon("chevron") + '</button></div>') +
+            '<div class="form-notice">' + ui.icon("shield") + '<p>Use the Django API server configured for this app. Do not send reports over a public unencrypted connection.</p></div></section>';
     }
 
     function renderAuth(register) {
@@ -141,14 +192,14 @@
             '<label class="field-label" for="auth-password">Password</label><input class="text-input" id="auth-password" name="password" type="password" autocomplete="' + (register ? "new-password" : "current-password") + '" minlength="8" required placeholder="At least 8 characters">' +
             '<button class="button button-primary button-wide" type="submit">' + (register ? "Create account" : "Sign in") + ' ' + ui.icon("arrow") + '</button>' +
             '<p class="auth-switch">' + (register ? 'Already have an account? <button type="button" data-page="login">Sign in</button>' : 'New to Citizens Reporting? <button type="button" data-page="register">Create an account</button>') + '</p>' +
-            '<p class="preview-note auth-note">Authentication is a preview screen. Secure sign-in will be connected to the backend.</p></form></div>';
+             '<p class="preview-note auth-note">Connect to the Django API to sign in or create an account.</p></form></div>';
     }
 
     function renderDetails() {
         var report = allReports().filter(function (item) { return item.id === state.reportId; })[0];
         if (!report) { state.page = "home"; render(); return; }
         main.innerHTML = '<section class="detail-page">' + heading("INCIDENT DETAILS", "Report details", "Review the information shared.", "home") +
-            '<div class="detail-art art-' + ui.escapeHTML(report.tone || "blue") + '"><span class="detail-pin">' + ui.icon("pin") + '</span><span class="detail-art-copy">COMMUNITY<br>SAFETY</span></div>' +
+            '<div class="detail-art art-' + ui.escapeHTML(report.tone || "blue") + '">' + (report.imageUrl ? '<img class="detail-art-photo" src="' + ui.escapeHTML(report.imageUrl) + '" alt="Report photo">' : "") + '<span class="detail-pin">' + ui.icon("pin") + '</span><span class="detail-art-copy">COMMUNITY<br>SAFETY</span></div>' +
             '<div class="detail-content"><div class="incident-card-top"><span class="category-pill">' + ui.escapeHTML(report.category) + '</span><span class="incident-time">' + ui.icon("clock") + ui.escapeHTML(report.time || "Just now") + '</span></div>' +
             '<h1>' + ui.escapeHTML(report.title) + '</h1><p class="detail-description">' + ui.escapeHTML(report.description) + '</p>' +
             '<div class="detail-info"><div><span class="detail-info-icon">' + ui.icon("pin") + '</span><span><small>LOCATION</small><strong>' + ui.escapeHTML(report.location || "Not provided") + '</strong></span></div>' +
@@ -194,6 +245,12 @@
         if (reportButton) { state.reportId = reportButton.getAttribute("data-open-report"); state.page = "details"; render(); window.scrollTo(0, 0); return; }
         var actionButton = event.target.closest("[data-action]");
         if (actionButton && actionButton.getAttribute("data-action") === "get-location") getLocation();
+        if (actionButton && actionButton.getAttribute("data-action") === "take-photo") takePhoto();
+        if (actionButton && actionButton.getAttribute("data-action") === "logout") {
+            window.CitizensAPI.logout().catch(function () {}).finally(function () { navigate("profile"); showToast("You are signed out."); });
+        }
+        var readButton = event.target.closest("[data-mark-read]");
+        if (readButton) window.CitizensAPI.markNotificationRead(readButton.getAttribute("data-mark-read")).then(function () { renderNotifications(); }).catch(function (error) { showToast(error.message); });
     });
 
     document.addEventListener("input", function (event) {
@@ -217,6 +274,7 @@
         }
         if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
         state.photoUrl = URL.createObjectURL(file);
+        state.photoBlob = file;
         preview.innerHTML = '<img src="' + state.photoUrl + '" alt="Selected incident photo preview"><span>' + ui.escapeHTML(file.name) + '</span>';
         preview.hidden = false;
     });
@@ -225,27 +283,92 @@
         if (event.target.id === "incident-form") { event.preventDefault(); submitIncident(event.target); }
         if (event.target.id === "auth-form") {
             event.preventDefault();
-            showToast("Account services will be available after the backend is connected.");
+            submitAuth(event.target);
         }
     });
 
-    function submitIncident(form) {
+    function submitAuth(form) {
         if (!form.reportValidity()) return;
         var fields = new FormData(form);
-        var reports = localReports();
-        var coordinates = [fields.get("latitude"), fields.get("longitude")].filter(Boolean).join(", ");
-        var report = {
-            id: "local-" + Date.now(), title: fields.get("title"), category: fields.get("category"),
-            description: fields.get("description"), location: fields.get("location") || "Location not added",
-            coordinates: coordinates || "Not provided", time: "Just now", tone: "blue", imageName: (form.elements.photo.files[0] || {}).name || ""
-        };
-        reports.push(report);
-        if (!saveLocalReports(reports)) return;
-        state.page = "my-reports";
-        state.photoUrl = null;
-        render();
-        window.scrollTo(0, 0);
-        showToast("Saved on this device. This preview has not been published.");
+        var register = form.getAttribute("data-auth-mode") === "register";
+        var payload = { email: fields.get("email"), password: fields.get("password") };
+        if (register) {
+            payload.name = fields.get("name");
+            payload.username = fields.get("username");
+        }
+        var button = form.querySelector('[type="submit"]');
+        button.disabled = true;
+        (register ? window.CitizensAPI.register(payload) : window.CitizensAPI.login(payload)).then(function () {
+            navigate("home");
+            showToast(register ? "Your account is ready." : "Welcome back.");
+        }).catch(function (error) {
+            showToast(error.message);
+            button.disabled = false;
+        });
+    }
+
+    function submitIncident(form) {
+        if (!form.reportValidity()) return;
+        if (!window.CitizensAPI || !window.CitizensAPI.isAuthenticated()) {
+            showToast("Sign in before submitting a report.");
+            navigate("login");
+            return;
+        }
+        var fields = new FormData(form);
+        var payload = new FormData();
+        payload.append("title", fields.get("title"));
+        payload.append("category", String(fields.get("category")).toLowerCase());
+        payload.append("description", fields.get("description"));
+        payload.append("incident_at", fields.get("incidentTime"));
+        payload.append("location_name", fields.get("location") || "");
+        if (fields.get("latitude")) payload.append("latitude", fields.get("latitude"));
+        if (fields.get("longitude")) payload.append("longitude", fields.get("longitude"));
+        var photo = state.photoBlob || form.elements.photo.files[0];
+        if (photo) payload.append("image", photo, photo.name);
+        var submit = form.querySelector('[type="submit"]');
+        submit.disabled = true;
+        window.CitizensAPI.createIncident(payload).then(function () {
+            state.photoUrl = null;
+            state.photoBlob = null;
+            state.page = "my-reports";
+            render();
+            window.scrollTo(0, 0);
+            showToast("Your report was published.");
+        }).catch(function (error) {
+            submit.disabled = false;
+            showToast(error.message);
+        });
+    }
+
+    function takePhoto() {
+        if (!navigator.camera || !navigator.camera.getPicture) {
+            showToast("Camera is unavailable here. Choose a photo from the gallery instead.");
+            return;
+        }
+        var camera = navigator.camera;
+        camera.getPicture(function (dataUrl) {
+            fetch(dataUrl).then(function (response) { return response.blob(); }).then(function (blob) {
+                if (blob.size > 8 * 1024 * 1024) throw new Error("Choose a photo under 8 MB.");
+                if (!/^image\/(jpeg|png|webp)$/.test(blob.type)) throw new Error("Use a JPEG, PNG, or WebP photo.");
+                if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+                state.photoBlob = new File([blob], "incident-photo." + (blob.type.split("/")[1] || "jpg"), { type: blob.type });
+                state.photoUrl = URL.createObjectURL(blob);
+                var preview = document.getElementById("photo-preview");
+                preview.innerHTML = '<img src="' + state.photoUrl + '" alt="Selected incident photo preview"><span>Camera photo</span>';
+                preview.hidden = false;
+            }).catch(function (error) { showToast(error.message); });
+        }, function (message) {
+            if (message && !/cancel/i.test(String(message))) showToast("Could not open the camera. Check camera permission and retry.");
+        }, {
+            quality: 70,
+            destinationType: camera.DestinationType.DATA_URL,
+            sourceType: camera.PictureSourceType.CAMERA,
+            encodingType: camera.EncodingType.JPEG,
+            correctOrientation: true,
+            targetWidth: 1600,
+            targetHeight: 1600,
+            mediaType: camera.MediaType.PICTURE
+        });
     }
 
     function getLocation() {

@@ -92,6 +92,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .incident-card { position: relative; width: 100%; min-height: 132px; display: grid; grid-template-columns: 106px minmax(0, 1fr) 17px; align-items: stretch; gap: 16px; padding: 12px 15px 12px 12px; text-align: left; background: var(--white); border: 1px solid rgba(103, 123, 171, .12); border-radius: 18px; box-shadow: 0 5px 18px rgba(3, 4, 94, .035); cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
 .incident-card:hover { transform: translateY(-2px); border-color: rgba(103, 123, 171, .34); box-shadow: var(--shadow); }
 .incident-art { position: relative; min-height: 106px; display: flex; align-items: end; overflow: hidden; padding: 10px; border-radius: 13px; isolation: isolate; }
+.incident-photo { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .84; }
 .incident-art::before, .incident-art::after { content: ""; position: absolute; z-index: -1; border: 1px solid rgba(255, 255, 255, .4); border-radius: 50%; }
 .incident-art::before { width: 105px; height: 105px; top: -43px; right: -20px; }
 .incident-art::after { width: 68px; height: 68px; top: -23px; right: -2px; }
@@ -99,9 +100,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .art-gold { color: var(--ink); background: linear-gradient(145deg, var(--ice), var(--mist-blue)); }
 .art-violet { color: var(--white); background: linear-gradient(145deg, var(--navy), var(--indigo)); }
 .art-blue { color: var(--ink); background: linear-gradient(145deg, #e5f5fa, var(--mist-blue)); }
-.art-pin { position: absolute; top: 25px; left: 34px; width: 30px; height: 30px; display: grid; place-items: center; color: currentColor; background: rgba(255,255,255,.25); border: 1px solid rgba(255,255,255,.32); border-radius: 50%; }
+.art-pin { position: absolute; z-index: 1; top: 25px; left: 34px; width: 30px; height: 30px; display: grid; place-items: center; color: currentColor; background: rgba(255,255,255,.25); border: 1px solid rgba(255,255,255,.32); border-radius: 50%; }
 .art-pin svg { width: 16px; height: 16px; }
-.art-label { position: relative; z-index: 1; color: currentColor; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.art-label { position: relative; z-index: 1; color: currentColor; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 1px 4px rgba(3,4,94,.45); }
 .incident-content { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 2px 0; }
 .incident-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .category-pill { display: inline-flex; align-items: center; min-height: 23px; padding: 0 9px; color: var(--indigo); background: #eff4fa; border-radius: 20px; font-size: 9px; font-weight: 800; letter-spacing: .025em; }
@@ -193,6 +194,7 @@ select.text-input { appearance: none; background-image: url("data:image/svg+xml,
 .auth-switch button { padding: 0; color: var(--indigo); background: transparent; border: 0; font-weight: 800; cursor: pointer; }
 .auth-note { text-align: center; }
 .detail-art { position: relative; height: 194px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 20px; }
+.detail-art-photo { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .84; }
 .detail-art::before, .detail-art::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.36); border-radius: 50%; }
 .detail-art::before { width: 340px; height: 340px; }
 .detail-art::after { width: 250px; height: 250px; }

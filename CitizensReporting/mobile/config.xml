@@ -1,9 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.bincom.citizensreport" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.bincom.citizensreport" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0" xmlns:android="http://schemas.android.com/apk/res/android">
     <name>CitizensReporting</name>
     <description>A mobile app for sharing and following community incidents.</description>
     <author>Citizens Reporting</author>
     <content src="index.html" />
+    <access origin="http://10.0.2.2:8000" />
+    <access origin="http://192.168.*.*:*" />
+    <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
+        <application android:usesCleartextTraffic="true" />
+    </edit-config>
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
 </widget>
