@@ -2,10 +2,12 @@
   "name": "com.bincom.citizensreport",
   "displayName": "CitizensReporting",
   "version": "1.0.0",
-  "description": "A sample Apache Cordova application that responds to the deviceready event.",
+  "description": "A Cordova mobile app for community incident reporting.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "android:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-android.ps1",
+    "android:requirements": "cordova requirements android",
+    "android:build": "cordova build android"
   },
   "keywords": [
     "ecosystem:cordova"
@@ -13,6 +15,7 @@
   "author": "Apache Cordova Team",
   "license": "Apache-2.0",
   "devDependencies": {
+    "cordova": "^13.0.0",
     "cordova-android": "^15.1.0"
   },
   "cordova": {
