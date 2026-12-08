@@ -39,7 +39,8 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024
-CORS_ALLOWED_ORIGINS = [x.strip() for x in os.environ.get("DJANGO_CORS_ALLOWED_ORIGINS", "https://localhost,http://localhost,http://localhost:8000,http://127.0.0.1:8000").split(",") if x.strip()]
+CORS_ALLOWED_ORIGINS = [x.strip() for x in os.environ.get("DJANGO_CORS_ALLOWED_ORIGINS", "null,https://localhost,http://localhost,http://localhost:8000,http://127.0.0.1:8000").split(",") if x.strip()]
+CORS_ALLOWED_ORIGIN_REGEXES = [x.strip() for x in os.environ.get("DJANGO_CORS_ALLOWED_ORIGIN_REGEXES", r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$").split(",") if x.strip()]
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication", "rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],

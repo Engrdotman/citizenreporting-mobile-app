@@ -17,6 +17,20 @@ npm run android:requirements
 npm run android:build
 ~~~
 
+## Start the local backend
+
+The project uses the already-created Python environment and SQLite database. Start Django in a PowerShell window from the project root:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\mobile\scripts\start-backend.ps1
+~~~
+
+This applies any pending migrations, seeds the four assessment categories, and serves the API on port 8000. Keep this window open while using the app. The Android emulator reaches the computer through `http://10.0.2.2:8000/api`; a browser on the computer uses `http://127.0.0.1:8000/api`.
+
+For desktop previews, `backend/config/settings.py` allows the local `null` file origin and localhost/127.0.0.1 preview origins on any port (including VS Code Live Server's usual port 5500). Restart Django after changing CORS settings.
+
+The app's API address is selected in `mobile/www/js/config.js`. Set `window.CITIZENS_API_BASE` there before rebuilding if you host the backend or use a physical phone on the same Wi-Fi. An APK configured for the emulator's `10.0.2.2` address cannot connect to a reviewer outside this computer; a public review link requires a hosted API.
+
 ## Android tools
 
 The offline builder uses the installed JDK 17 and Android SDK Platform 36 / Build Tools 36.0.0. Check them with npm run android:requirements. npm run android:build compiles the small Java WebView launcher and packages the local app with the SDK's aapt2, d8, zipalign, and apksigner tools. It does not invoke Gradle or download Maven dependencies.
@@ -25,11 +39,24 @@ The builder signs the APK with a local debug certificate saved under mobile/.too
 
 ## APK output and installation
 
-The submission artifact is:
+The submission artifacts are:
 
 ~~~text
 mobile\dist\citizens-reporting-mvp.apk
+mobile\dist\CitizensReporting-submission\
 ~~~
+
+The assessment staging folder holds the APK plus `www/` and `config.xml`.
+
+## End-to-end assessment demo
+
+1. Start the local backend using the command above and keep its PowerShell window open.
+2. Build or install `mobile/dist/citizens-reporting-mvp.apk` on the emulator.
+3. Create account A and publish an incident with a category, photo, address, and GPS coordinates.
+4. Sign out, create account B, and verify the report appears in Home, category filtering works, and an alert appears in Alerts.
+5. Sign back in as account A and verify the report appears in My Reports.
+
+The API workflow has been smoke-checked with two users, including photo and coordinate upload. Full in-app installation and launch remain pending because the emulator cannot start until Windows hardware acceleration is enabled.
 
 Install it on a connected Android device with:
 

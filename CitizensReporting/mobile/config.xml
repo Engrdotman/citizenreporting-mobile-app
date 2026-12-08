@@ -4,4 +4,7 @@
     <description>A mobile app for sharing and following community incidents.</description>
     <author>Citizens Reporting</author>
     <content src="index.html" />
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
 </widget>

@@ -1,21 +1,22 @@
 # Citizens Reporting project docs
 
-These notes describe the current offline MVP prepared for the Bincom Academy submission.
+These documents describe the assessment MVP and how to run, build, and submit it.
 
 ## Documents
 
-- [Architecture](architecture-and-api.md) — app screens, local storage, and Android package structure.
-- [Backend data models](backend-data-models.md) — optional future backend reference; the MVP does not use it.
-- [Implementation status](implementation-status.md) — MVP features, APK checks, and remaining link-sharing step.
-- [Development setup](development-setup.md) — build and install commands.
-- [Submission and sharing](submission.md) — APK location and how to share it.
+- [Architecture and API](architecture-and-api.md) — app screens, API routes, and report flow.
+- [Backend data models](backend-data-models.md) — SQLite entities and notification behavior.
+- [Implementation status](implementation-status.md) — completed features, verification, and remaining submission work.
+- [Development setup](development-setup.md) — backend startup, Android build, install, and demo steps.
+- [Submission and sharing](submission.md) — staging folder contents and Drive upload steps.
 
 ## Project layout
 
 - `mobile/www/` contains the HTML, CSS, and JavaScript app.
-- `mobile/native-mvp/` contains the small Android WebView launcher and app icon.
-- `mobile/scripts/` contains Windows SDK checks and the offline APK builder.
-- `backend/` is retained as a possible later extension. It is not required or included in the MVP APK.
-- `docs/` contains project and implementation notes.
+- `mobile/native-mvp/` contains the Android WebView launcher, manifest, and app icon.
+- `mobile/scripts/` contains Android build checks and the local Django startup script.
+- `backend/` contains the Django REST API and SQLite development database.
+- `docs/` contains project and submission notes.
+- `mobile/dist/CitizensReporting-submission/` contains the APK, `www/`, and `config.xml` for assessment upload.
 
-The app manifest is `mobile/package.json`. Run its build commands from `mobile/`, or use `npm --prefix .\mobile run android:build` from this workspace root.
+Use the project manifest in `mobile/package.json`. Run commands from `mobile/`, or use `npm --prefix .\mobile run android:build` from the workspace root.
