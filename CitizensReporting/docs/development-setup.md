@@ -29,7 +29,7 @@ This applies any pending migrations, seeds the four assessment categories, and s
 
 For desktop previews, `backend/config/settings.py` allows the local `null` file origin and localhost/127.0.0.1 preview origins on any port (including VS Code Live Server's usual port 5500). Restart Django after changing CORS settings.
 
-The app's API address is selected in `mobile/www/js/config.js`. Set `window.CITIZENS_API_BASE` there before rebuilding if you host the backend or use a physical phone on the same Wi-Fi. An APK configured for the emulator's `10.0.2.2` address cannot connect to a reviewer outside this computer; a public review link requires a hosted API.
+The app's API address is selected in `mobile/www/js/config.js`. The standard Android build uses the emulator's `10.0.2.2` address. For a USB-connected phone, `npm --prefix .\mobile run android:build:phone` builds with `http://127.0.0.1:8000/api`; pair it with `adb reverse tcp:8000 tcp:8000` so the phone's loopback API requests reach Django on this computer. This is for local testing only. A reviewer outside this computer needs a hosted API and a build configured with its public URL.
 
 ## Android tools
 
@@ -56,7 +56,7 @@ The assessment staging folder holds the APK plus `www/` and `config.xml`.
 4. Sign out, create account B, and verify the report appears in Home, category filtering works, and an alert appears in Alerts.
 5. Sign back in as account A and verify the report appears in My Reports.
 
-The API workflow has been smoke-checked with two users, including photo and coordinate upload. Full in-app installation and launch remain pending because the emulator cannot start until Windows hardware acceleration is enabled.
+The API workflow has been smoke-checked with two users, including photo and coordinate upload. The APK has been installed and launched on a TECNO KG7h phone; the emulator remains unavailable until Windows hardware acceleration is enabled.
 
 Install it on a connected Android device with:
 
@@ -64,7 +64,22 @@ Install it on a connected Android device with:
 adb install -r .\dist\citizens-reporting-mvp.apk
 ~~~
 
-The package ID is com.bincom.citizensreport, minimum Android API is 23, and target API is 28. Allow installation from the app used to open the downloaded APK if Android prompts. A connected phone or emulator is needed to confirm installation and launch on a device.
+The package ID is com.bincom.citizensreport, minimum Android API is 23, and target API is 28. Allow installation from the app used to open the downloaded APK if Android prompts.
+
+For an end-to-end test on a USB-connected phone, keep USB debugging enabled and run these commands from the workspace root in separate PowerShell windows:
+
+~~~powershell
+adb reverse tcp:8000 tcp:8000
+powershell -ExecutionPolicy Bypass -File .\mobile\scripts\start-backend.ps1
+~~~
+
+In another PowerShell window, build and install the phone-configured APK:
+
+~~~powershell
+npm --prefix .\mobile run android:build:phone
+adb install -r .\mobile\dist\citizens-reporting-mvp.apk
+adb shell monkey -p com.bincom.citizensreport 1
+~~~
 
 ## Emulator on this machine
 

@@ -1,3 +1,7 @@
+param(
+    [string]$ApiBase = $env:CITIZENS_API_BASE
+)
+
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $sdkRoot = if ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } elseif ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
@@ -25,15 +29,22 @@ $assetsDir = Join-Path $tempRoot 'assets'
 $resourceZip = Join-Path $tempRoot 'compiled-resources.zip'
 New-Item -ItemType Directory -Force -Path $classesDir, $dexDir, $assetsDir | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot 'www') -Destination $assetsDir -Recurse
+if ($ApiBase) {
+    if ($ApiBase -notmatch '^https?://[^/]+/api/?$') { throw 'ApiBase must be an HTTP(S) API URL ending in /api.' }
+    $buildConfigPath = Join-Path $assetsDir 'www\js\build-config.js'
+    $apiBaseLiteral = ConvertTo-Json -InputObject $ApiBase -Compress
+    $buildConfig = "window.CITIZENS_API_BASE = $apiBaseLiteral;`r`n"
+    [System.IO.File]::WriteAllText($buildConfigPath, $buildConfig, [System.Text.UTF8Encoding]::new($false))
+    Write-Host "Using API base: $ApiBase"
+}
 $javaSource = Join-Path $projectRoot 'native-mvp\src\com\bincom\citizensreport\MainActivity.java'
 $manifest = Join-Path $projectRoot 'native-mvp\AndroidManifest.xml'
 $resources = Join-Path $projectRoot 'native-mvp\res'
 $classesJar = Join-Path $tempRoot 'app-classes.jar'
-$compileAndroidJar = Join-Path $tempRoot 'android.jar'
+$compileAndroidJar = $androidJar
 $unsignedApk = Join-Path $tempRoot 'app-unsigned.apk'
 $alignedApk = Join-Path $tempRoot 'app-aligned.apk'
 
-Copy-Item -LiteralPath $androidJar -Destination $compileAndroidJar
 & (Join-Path $jdkRoot 'bin\javac.exe') -source 8 -target 8 -classpath $compileAndroidJar -d $classesDir $javaSource
 if ($LASTEXITCODE -ne 0) { throw "Java compilation failed with exit code $LASTEXITCODE." }
 & (Join-Path $jdkRoot 'bin\jar.exe') cf $classesJar -C $classesDir .

@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "android:requirements": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-android-mvp.ps1",
-    "android:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-mvp-apk.ps1"
+    "android:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-mvp-apk.ps1",
+    "android:build:phone": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-mvp-apk.ps1 -ApiBase http://127.0.0.1:8000/api"
   }
 }

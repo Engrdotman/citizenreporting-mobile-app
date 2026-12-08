@@ -10,8 +10,11 @@ I prepared all three items in:
 mobile\dist\CitizensReporting-submission\
   citizens-reporting-mvp.apk
   config.xml
+  RUN-GUIDE.md
   www\
 ~~~
+
+`RUN-GUIDE.md` explains APK installation and the USB-connected local-backend demo. The staged APK and web assets are refreshed from the current phone build.
 
 Upload that whole folder to your Google Drive, then copy a view link to the folder for submission. Include your full name with the link. A local Windows path is not a share link. Google Drive upload is not connected in this chat, so the link must be created in your Drive account.
 
