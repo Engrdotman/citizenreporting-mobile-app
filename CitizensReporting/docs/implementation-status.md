@@ -1,23 +1,30 @@
 # Implementation status
 
-## Implemented
+## Submission MVP
 
-- Cordova Android client in `mobile/` with a mobile-first interface and the requested seven-color palette.
-- Home incident feed, sample data, search, category selection, detail screen, report form, My Reports, notifications, login, registration, and profile screens.
-- Django REST backend in `backend/`, including users, token authentication, incident categories/reports, image upload validation, and recipient-scoped in-app notifications.
-- Database migrations and local category seeding.
-- Mobile API client for login/registration/logout, feed/categories, report submission, report history, and in-app notifications.
-- Camera and geolocation Cordova plugins; report photo selection and location capture are wired to the client.
-- Android SDK/JDK/Gradle tooling installed and Cordova requirements check passed.
-- Setup, architecture, data model, and implementation notes in this directory.
+- Home feed with demonstration incidents, search, category filters, and detail view.
+- Report form for title, category, incident time, description, location, and an optional image.
+- New reports and compressed photos are saved on the device and shown in the feed and My Reports.
+- No login, registration, server setup, network permission, or upload is required.
+- The UI uses the requested palette: #03045e, #262d79, #475492, #677bab, #88a2c4, #a9c9dd, #caf0f6.
+- Minimal Android WebView launcher loads the bundled app assets and opens the native image picker.
+- Django backend source remains optional future work and is not included in the app package.
+- Submission folder prepared with the APK, config.xml, and www/ at mobile/dist/CitizensReporting-submission/.
 
-## Remaining before APK submission
+## APK status
 
-- Complete one Gradle Android build and inspect/install the resulting debug APK.
-- Gradle cannot currently resolve Google Maven (`dl.google.com`) or Maven Central (`repo.maven.apache.org`) because DNS/network requests fail on the development machine. Gradle therefore stops during dependency resolution, before compiling the app. Re-run `npm run android:build:local` inside `mobile/` after those repositories are reachable.
-- Local development uses Django `DEBUG=1`, SQLite, and HTTP. Configure a production backend, HTTPS, secure media, and release settings before public deployment.
-- Push notification delivery and account recovery are not implemented.
+- Built signed APK: mobile/dist/citizens-reporting-mvp.apk.
+- Android package metadata lists com.bincom.citizensreport and a launchable MainActivity.
+- APK signature verification passed for v1, v2, and v3; zip alignment validation passed.
+- A Pixel AVD was created, but the emulator cannot start because Android x86_64 hardware acceleration is not installed. No app install/launch has been observed yet.
+- A public Drive link has not been created; upload the prepared folder manually to Google Drive and submit its link with your full name.
 
-## Current submission state
+## Assessment gaps
 
-The source project and API are present, but there is no APK yet. Once dependencies can be downloaded, the expected debug APK path is `mobile/platforms/android/app/build/outputs/apk/debug/app-debug.apk`.
+- Submitted reports remain private to that device; the assessment asks that other users see newly submitted incidents.
+- No login, live new-report notification, or GPS coordinates are included.
+- Categories, report creation, photo selection, feed browsing, search, filters, and details work in the offline MVP.
+
+## Future work if requested
+
+Add server sync, user accounts, push alerts, and hosted deployment after the company review. Keep that work separate from the current self-contained assessment APK.

@@ -4,11 +4,4 @@
     <description>A mobile app for sharing and following community incidents.</description>
     <author>Citizens Reporting</author>
     <content src="index.html" />
-    <access origin="http://10.0.2.2:8000" />
-    <access origin="http://192.168.*.*:*" />
-    <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
-        <application android:usesCleartextTraffic="true" />
-    </edit-config>
-    <allow-intent href="http://*/*" />
-    <allow-intent href="https://*/*" />
 </widget>

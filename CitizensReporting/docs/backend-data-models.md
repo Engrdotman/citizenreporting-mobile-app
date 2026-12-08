@@ -1,4 +1,6 @@
-# Backend data models
+# Optional future backend data models
+
+These Django models remain in the repository as a possible later extension. The current offline MVP does not use them, does not require authentication, and does not upload reports to a server.
 
 These models are implemented in `backend/incidents/models.py` and `backend/notifications/models.py`. Migrations are checked into each Django app's `migrations/` directory. The project uses Django's built-in user model.
 

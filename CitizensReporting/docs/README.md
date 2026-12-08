@@ -1,18 +1,21 @@
 # Citizens Reporting project docs
 
-This directory records the app architecture, backend data model, implementation progress, and build instructions for the Bincom Academy Citizens Reporting submission.
+These notes describe the current offline MVP prepared for the Bincom Academy submission.
 
 ## Documents
 
-- [Architecture and API](architecture-and-api.md) — implemented app structure and REST endpoints.
-- [Backend data models](backend-data-models.md) — Django models, fields, relationships, and validation.
-- [Implementation status](implementation-status.md) — completed features and the remaining Android build dependency blocker.
-- [Development setup](development-setup.md) — install, run, and build commands.
+- [Architecture](architecture-and-api.md) — app screens, local storage, and Android package structure.
+- [Backend data models](backend-data-models.md) — optional future backend reference; the MVP does not use it.
+- [Implementation status](implementation-status.md) — MVP features, APK checks, and remaining link-sharing step.
+- [Development setup](development-setup.md) — build and install commands.
+- [Submission and sharing](submission.md) — APK location and how to share it.
 
 ## Project layout
 
-- `mobile/` contains the Cordova Android client and its HTML, CSS, and JavaScript sources.
-- `backend/` contains the Django REST API, SQLite development database, migrations, and requirements.
-- `docs/` contains these project and implementation notes.
+- `mobile/www/` contains the HTML, CSS, and JavaScript app.
+- `mobile/native-mvp/` contains the small Android WebView launcher and app icon.
+- `mobile/scripts/` contains Windows SDK checks and the offline APK builder.
+- `backend/` is retained as a possible later extension. It is not required or included in the MVP APK.
+- `docs/` contains project and implementation notes.
 
-The app package manifest is `mobile/package.json`. Run npm commands from `mobile/` or use `npm --prefix .\mobile ...` from this workspace root.
+The app manifest is `mobile/package.json`. Run its build commands from `mobile/`, or use `npm --prefix .\mobile run android:build` from this workspace root.

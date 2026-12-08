@@ -2,37 +2,10 @@
   "name": "com.bincom.citizensreport",
   "displayName": "CitizensReporting",
   "version": "1.0.0",
-  "description": "A Cordova mobile app for community incident reporting.",
-  "main": "index.js",
+  "description": "Offline mobile MVP for community incident reports.",
+  "private": true,
   "scripts": {
-    "android:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-android.ps1",
-    "android:build:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-android.ps1",
-    "android:requirements": "cordova requirements android",
-    "android:build": "cordova build android"
-  },
-  "keywords": [
-    "ecosystem:cordova"
-  ],
-  "author": "Apache Cordova Team",
-  "license": "Apache-2.0",
-  "devDependencies": {
-    "cordova": "^13.0.0",
-    "cordova-android": "^15.1.0",
-    "cordova-plugin-camera": "^8.0.0",
-    "cordova-plugin-geolocation": "^5.0.0"
-  },
-  "cordova": {
-    "platforms": [
-      "android"
-    ],
-    "plugins": {
-      "cordova-plugin-geolocation": {
-        "GPS_REQUIRED": "true"
-      },
-      "cordova-plugin-camera": {
-        "GPS_REQUIRED": "true",
-        "ANDROIDX_CORE_VERSION": "1.6.+"
-      }
-    }
+    "android:requirements": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-android-mvp.ps1",
+    "android:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-mvp-apk.ps1"
   }
 }
